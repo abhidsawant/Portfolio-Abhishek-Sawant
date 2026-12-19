@@ -13,11 +13,10 @@
   transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
 }
 .about-text:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 40px rgba(124,106,255,0.2);
-  border-color: rgba(124,106,255,0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(124,108,255,0.18);
+  border-color: rgba(124,108,255,0.35);
 }
-.highlight { color: var(--accent2); font-weight: 600; }
 
 .about-stats {
   display: grid;
@@ -30,27 +29,31 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 24px 16px;
+  padding: 28px 16px;
   transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
 }
 .stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 40px rgba(124,106,255,0.2);
-  border-color: rgba(124,106,255,0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(124,108,255,0.18);
+  border-color: rgba(124,108,255,0.35);
 }
 
 .stat-value {
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: var(--accent2);
+  font-family: var(--head);
+  font-size: 2.4rem;
+  font-weight: 800;
+  background: linear-gradient(100deg, var(--accent), var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   line-height: 1;
 }
 
 .stat-label {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.06em;
 }
 
 @media (max-width: 768px) {

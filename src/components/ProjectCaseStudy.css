@@ -1,8 +1,8 @@
 .cs-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(6px);
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
   z-index: 9000;
   display: flex;
   align-items: center;
@@ -15,58 +15,56 @@
   width: 100%;
   max-width: 720px;
   max-height: 90vh;
-  background: var(--bg2);
+  background: rgba(7,10,20,0.95);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 1.25rem;
   overflow-y: auto;
-  box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(124,106,255,0.1);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(124,108,255,0.12);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   animation: scaleIn 0.2s ease;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
 
-/* Header */
 .cs-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 28px 0;
+  padding: 20px 28px 16px;
   position: sticky;
   top: 0;
-  background: var(--bg2);
+  background: rgba(7,10,20,0.95);
+  backdrop-filter: blur(16px);
   z-index: 1;
-  padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
 
-.cs-header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+.cs-header-left { display: flex; align-items: center; gap: 12px; }
 
 .cs-num {
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--accent);
   letter-spacing: 2px;
+  font-family: 'Courier New', monospace;
 }
 
 .cs-badge {
   font-size: 0.72rem;
   font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 20px;
+  padding: 3px 12px;
+  border-radius: 999px;
 }
 .badge-production {
-  background: rgba(52,211,153,0.1);
+  background: rgba(52,211,153,0.08);
   color: var(--green);
-  border: 1px solid rgba(52,211,153,0.3);
+  border: 1px solid rgba(52,211,153,0.25);
 }
 .badge-personal {
-  background: rgba(124,106,255,0.1);
+  background: rgba(124,108,255,0.1);
   color: var(--accent2);
-  border: 1px solid rgba(124,106,255,0.3);
+  border: 1px solid rgba(124,108,255,0.28);
 }
 
 .cs-close {
@@ -75,7 +73,7 @@
   color: var(--text);
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 999px;
   cursor: pointer;
   font-size: 0.85rem;
   display: flex;
@@ -85,7 +83,6 @@
 }
 .cs-close:hover { background: rgba(255,255,255,0.1); color: var(--text-h); }
 
-/* Body */
 .cs-body {
   padding: 28px;
   display: flex;
@@ -98,22 +95,18 @@
   font-weight: 700;
   margin: 0;
   line-height: 1.2;
+  font-family: var(--head);
 }
 
-.cs-subtitle {
-  color: var(--accent2);
-  font-size: 0.9rem;
-  margin-top: -16px;
-}
+.cs-subtitle { color: var(--accent2); font-size: 0.9rem; margin-top: -16px; }
 
-/* Tabs */
 .cs-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  background: rgba(0,0,0,0.2);
+  background: rgba(0,0,0,0.25);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 999px;
   padding: 4px;
   width: 100%;
 }
@@ -122,11 +115,11 @@
   background: none;
   border: none;
   color: var(--text);
-  font-family: inherit;
+  font-family: var(--body);
   font-size: 0.85rem;
   font-weight: 500;
-  padding: 7px 16px;
-  border-radius: 7px;
+  padding: 7px 18px;
+  border-radius: 999px;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
   flex: 1;
@@ -135,16 +128,13 @@
 }
 .cs-tab:hover { color: var(--text-h); }
 .cs-tab-active {
-  background: var(--surface);
+  background: rgba(124,108,255,0.15);
   color: var(--text-h);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  border: 1px solid rgba(124,108,255,0.3);
 }
 
 @media (max-width: 480px) {
-  .cs-tab {
-    font-size: 0.78rem;
-    padding: 6px 10px;
-  }
+  .cs-tab { font-size: 0.78rem; padding: 6px 10px; }
 }
 
 .cs-section { display: flex; flex-direction: column; gap: 12px; }
@@ -156,29 +146,15 @@
   text-transform: uppercase;
   color: var(--accent2);
   opacity: 0.7;
+  font-family: var(--head);
 }
 
-.cs-text {
-  font-size: 0.93rem;
-  line-height: 1.8;
-  color: var(--text);
-}
+.cs-text { font-size: 0.93rem; line-height: 1.8; color: var(--text); }
 
-/* Two column layout */
-.cs-two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
+.cs-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .cs-block { display: flex; flex-direction: column; gap: 10px; }
 
-/* Highlights */
-.cs-highlights {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  list-style: none;
-}
+.cs-highlights { display: flex; flex-direction: column; gap: 10px; list-style: none; }
 .cs-highlight-item {
   display: flex;
   align-items: flex-start;
@@ -196,13 +172,8 @@
   margin-top: 7px;
 }
 
-/* Tags */
 .cs-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.cs-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
+.cs-tag { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; }
 .tag-icon { display: flex; align-items: center; font-size: 0.85em; }
 
 .cs-nda {
@@ -211,39 +182,19 @@
   align-items: flex-start;
   background: rgba(245,158,11,0.06);
   border: 1px solid rgba(245,158,11,0.2);
-  border-radius: 10px;
+  border-radius: 1rem;
   padding: 16px 20px;
 }
 .cs-nda-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
-.cs-nda-title {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #f59e0b;
-  margin-bottom: 6px;
-}
-.cs-nda-text {
-  font-size: 0.85rem;
-  line-height: 1.7;
-  color: var(--text);
-  opacity: 0.75;
-}
+.cs-nda-title { font-size: 0.85rem; font-weight: 700; color: #f59e0b; margin-bottom: 6px; }
+.cs-nda-text { font-size: 0.85rem; line-height: 1.7; color: var(--text); opacity: 0.75; }
 
-/* Links */
-.cs-links {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-top: 4px;
-}
-.cs-link {
-  font-size: 0.9rem;
-  padding: 10px 24px;
-  border-radius: 8px;
-}
+.cs-links { display: flex; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
+.cs-link { font-size: 0.9rem; padding: 10px 24px; border-radius: 999px; }
 
 @media (max-width: 600px) {
   .cs-overlay { padding: 12px; }
-  .cs-modal { max-height: 95vh; border-radius: 12px; }
+  .cs-modal { max-height: 95vh; border-radius: 1rem; }
   .cs-body { padding: 20px; gap: 22px; }
   .cs-two-col { grid-template-columns: 1fr; gap: 20px; }
   .cs-name { font-size: 1.3rem; }

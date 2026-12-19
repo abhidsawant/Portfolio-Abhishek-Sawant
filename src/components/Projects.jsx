@@ -1,17 +1,7 @@
 import { useState } from 'react'
 import useInView from '../hooks/useInView'
-import useTilt from '../hooks/useTilt'
-import { SiReact, SiNodedotjs, SiMongodb, SiExpress, SiTailwindcss, SiTypescript, SiRedux, SiPostgresql, SiPython } from 'react-icons/si'
-import { FaMobileAlt } from 'react-icons/fa'
 import ProjectCaseStudy from './ProjectCaseStudy'
 import './Projects.css'
-
-const TAG_ICONS = {
-  'React.js': <SiReact />, 'Node.js': <SiNodedotjs />, 'MongoDB': <SiMongodb />,
-  'Express.js': <SiExpress />, 'Tailwind CSS': <SiTailwindcss />, 'TypeScript': <SiTypescript />,
-  'Redux': <SiRedux />, 'PostgreSQL': <SiPostgresql />, 'Python': <SiPython />,
-  'React Native': <FaMobileAlt />,
-}
 
 const projects = [
   {
@@ -148,6 +138,119 @@ const projects = [
   },
   {
     num: '02',
+    name: 'Admin Panel – Kilwar LLC Digital Portal',
+    subtitle: 'Freelance · Next.js + TypeScript + shadcn/ui',
+    desc: 'Admin panel for Kilwar LLC\'s digital portal, built with Next.js and TypeScript. Features reusable shadcn/ui + Tailwind components, multi-language support via i18n, and server state managed with TanStack Query.',
+    problem: null,
+    solution: null,
+    nda: true,
+    role: 'Sole developer — designed the component architecture, implemented i18n, integrated TanStack Query for all server state, and delivered the full admin panel as a freelance engagement.',
+    impact: 'Delivered a production-ready multilingual admin panel for a real client. Demonstrates ability to independently scope, architect, and ship a full Next.js project with modern tooling.',
+    highlights: [
+      'Reusable shadcn/ui + Tailwind component library across the admin UI',
+      'Multi-language support with i18n localisation for all UI strings and portal content',
+      'TanStack Query for server state — caching, mutations, loading and error states',
+      'Reduced redundant API calls through query caching and invalidation strategies',
+    ],
+    tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'TanStack Query', 'i18n'],
+    decisions: [
+      {
+        title: 'Why Next.js over plain React?',
+        chosen: 'Next.js',
+        why: 'An admin panel benefits from file-based routing, built-in API routes, and server-side rendering for fast initial loads. Next.js provides all of this without additional configuration.',
+        alternatives: [
+          { name: 'Create React App', reason: 'No SSR, no file-based routing, and slower build tooling. Next.js is the natural upgrade for a production client project.' },
+          { name: 'Remix', reason: 'A valid alternative with strong data loading patterns, but the client was more familiar with the Next.js ecosystem.' },
+        ],
+        tradeoff: 'Next.js adds a server runtime dependency. For a purely client-rendered admin panel this is minor overhead, but the routing and build optimisations justify it.',
+      },
+      {
+        title: 'Why TanStack Query over Redux or SWR?',
+        chosen: 'TanStack Query',
+        why: 'Admin panels are read-heavy with frequent mutations. TanStack Query handles caching, background refetching, optimistic updates, and loading/error states out of the box — eliminating the need for manual fetch logic in every component.',
+        alternatives: [
+          { name: 'Redux Toolkit Query', reason: 'Tightly coupled to Redux. Adds unnecessary global state overhead for a project where server state is the primary concern.' },
+          { name: 'SWR', reason: 'Simpler API but lacks mutation helpers and fine-grained cache invalidation. TanStack Query is more complete for a CRUD-heavy admin panel.' },
+        ],
+        tradeoff: 'TanStack Query adds a dependency and a learning curve around cache keys and invalidation strategies. The reduction in boilerplate fetch code more than compensates.',
+      },
+      {
+        title: 'Why shadcn/ui over a full component library?',
+        chosen: 'shadcn/ui',
+        why: 'shadcn/ui copies components directly into the project rather than installing them as a black-box dependency. This gives full control over styling and behaviour — critical for a client project with specific brand requirements.',
+        alternatives: [
+          { name: 'Material UI', reason: 'Opinionated styling that is hard to override. Theming to match a client brand requires significant effort.' },
+          { name: 'Ant Design', reason: 'Heavy bundle size and a design language that conflicts with Tailwind-based projects.' },
+        ],
+        tradeoff: 'shadcn/ui components live in the codebase and must be maintained manually. The trade-off is full ownership of the UI layer, which is preferable for a client-facing product.',
+      },
+    ],
+    dataFlow: {
+      steps: [
+        { id: 'user',  label: 'Admin User',     icon: '👤', detail: 'Admin logs in and navigates the dashboard to manage portal content, users, or settings.' },
+        { id: 'ui',    label: 'Next.js UI',      icon: '▲',  detail: 'Next.js pages and shadcn/ui components render the admin interface. i18n provides localised strings for all UI text.' },
+        { id: 'query', label: 'TanStack Query',  icon: '🔄', detail: 'useQuery and useMutation hooks manage all server state — caching responses, tracking loading/error states, and invalidating stale data after mutations.' },
+        { id: 'api',   label: 'REST API',        icon: '🔌', detail: 'API calls hit the portal backend. TanStack Query handles retries, background refetching, and cache invalidation automatically.' },
+        { id: 'i18n',  label: 'i18n',            icon: '🌐', detail: 'All UI strings and portal content are served through the i18n layer, switching language based on the admin\'s locale preference.' },
+      ],
+      edges: [
+        { from: 'user',  to: 'ui',    label: 'Interaction' },
+        { from: 'ui',    to: 'query', label: 'useQuery / useMutation' },
+        { from: 'query', to: 'api',   label: 'fetch' },
+        { from: 'api',   to: 'query', label: 'response → cache' },
+        { from: 'ui',    to: 'i18n',  label: 'locale strings' },
+      ],
+      failureNode: 'api',
+      failureSteps: [
+        'Admin triggers a mutation (e.g. update portal content)',
+        'API returns an error or times out',
+        'TanStack Query catches the error and sets the mutation error state',
+        'UI renders an error toast via the onError callback',
+        'Cache is not invalidated — previous data remains visible',
+        'Admin can retry the mutation without losing their input',
+      ],
+      failureNote: 'TanStack Query handles error states automatically. The UI never shows stale or corrupted data on API failure.',
+    },
+    evolution: [
+      {
+        version: 'V1', label: 'Routing + Components',
+        note: 'Next.js file-based routing set up. Core shadcn/ui components built and themed with Tailwind. Static admin layout established.',
+        nodes: [
+          { id: 'ui',  label: 'Next.js UI', icon: '▲', type: 'client', x: 50, y: 30 },
+          { id: 'api', label: 'REST API',   icon: '🔌', type: 'api',    x: 50, y: 70 },
+        ],
+        edges: [{ from: 'ui', to: 'api' }],
+      },
+      {
+        version: 'V2', label: 'TanStack Query + i18n',
+        note: 'TanStack Query introduced for all server state. i18n localisation added — all strings externalised to locale files. Language switcher added to the admin header.',
+        nodes: [
+          { id: 'ui',    label: 'Next.js UI',     icon: '▲',  type: 'client',  x: 50, y: 12 },
+          { id: 'query', label: 'TanStack Query', icon: '🔄', type: 'state',   x: 25, y: 50 },
+          { id: 'api',   label: 'REST API',       icon: '🔌', type: 'api',     x: 75, y: 50 },
+          { id: 'i18n',  label: 'i18n',           icon: '🌐', type: 'service', x: 50, y: 85 },
+        ],
+        edges: [{ from: 'ui', to: 'query' }, { from: 'query', to: 'api' }, { from: 'api', to: 'query' }, { from: 'ui', to: 'i18n' }],
+      },
+    ],
+    github: null,
+    live: null,
+    badge: 'Freelance',
+    architecture: {
+      nodes: [
+        { id: 'ui',    label: 'Next.js UI',     icon: '▲',  type: 'client',  x: 50, y: 12, detail: 'Next.js pages with shadcn/ui components styled via Tailwind CSS. File-based routing handles all admin navigation.', used: ['Admin dashboard', 'Content management', 'Settings'], why: 'Next.js provides file-based routing, SSR, and optimised builds out of the box — reducing configuration overhead for a client project.', tradeoff: 'Adds a server runtime. Acceptable given the routing and build benefits.' },
+        { id: 'query', label: 'TanStack Query', icon: '🔄', type: 'state',   x: 20, y: 45, detail: 'useQuery and useMutation hooks manage all server state — caching, background refetch, loading/error states, and cache invalidation.', used: ['Data fetching', 'Mutations', 'Cache management'], why: 'Eliminates manual fetch logic and loading state management in every component. Provides a consistent pattern for all API interactions.', tradeoff: 'Requires discipline around cache key naming and invalidation strategies to avoid stale data.' },
+        { id: 'api',   label: 'REST API',       icon: '🔌', type: 'api',     x: 80, y: 45, detail: 'Portal backend REST endpoints consumed by TanStack Query hooks. All CRUD operations for admin content management.', used: ['Content CRUD', 'User management', 'Settings'], why: 'The backend was a pre-existing REST service. TanStack Query abstracts the fetch layer cleanly.', tradeoff: 'REST requires multiple round-trips for related data. Acceptable for an admin panel with moderate traffic.' },
+        { id: 'i18n',  label: 'i18n',           icon: '🌐', type: 'service', x: 50, y: 78, detail: 'Full internationalisation across all admin UI strings and portal content. Language preference persisted in the admin session.', used: ['UI localisation', 'Content localisation', 'Language switching'], why: 'Client required multi-language support from day one. Externalising strings to locale files makes adding a new language a content task.', tradeoff: 'Requires discipline to never hardcode strings. All new UI text must go through the i18n layer.' },
+      ],
+      edges: [
+        { from: 'ui', to: 'query' }, { from: 'query', to: 'api' },
+        { from: 'api', to: 'query' }, { from: 'ui', to: 'i18n' },
+      ],
+    },
+  },
+  {
+    num: '03',
     name: 'Expense Manager App',
     subtitle: 'Cross-Platform Mobile Finance Tracker · React Native + Expo',
     desc: 'A full-featured personal finance app built with React Native and TypeScript. Supports multi-currency expense tracking with live exchange rates, custom categories, spending statistics, and full i18n support across 4 languages.',
@@ -277,7 +380,7 @@ const projects = [
     },
   },
   {
-    num: '03',
+    num: '04',
     name: 'Structural Health Monitoring of Bridges',
     subtitle: 'AI / Computer Vision · Python + Deep Learning',
     desc: 'A machine learning system for automated crack detection in bridge structures using image classification. Trained on a custom dataset of bridge surface images labeled as Positive (crack) and Negative (no crack).',
@@ -402,8 +505,9 @@ const projects = [
     },
   },
   {
-    num: '04',
+    num: '05',
     name: 'Tender Management System',
+
     subtitle: 'Full Stack Java · JSP / Servlets · MySQL',
     desc: 'A web-based tender management platform that allows organizations to create and manage tenders, manage vendors, and handle the bidding process through separate administrator and vendor workflows.',
 
@@ -665,55 +769,71 @@ const projects = [
   }
 ]
 
+function ProjectItem({ p, isOpen, onToggle }) {
+  return (
+    <div className={`proj-item${isOpen ? ' open' : ''}`}>
+      <div
+        className="proj-trigger"
+        onClick={onToggle}
+        onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onToggle())}
+        tabIndex={0}
+        role="button"
+        aria-expanded={isOpen}
+      >
+        <div className="proj-trigger-left">
+          <span className="proj-num">{p.num}</span>
+          <h3 className="proj-name">{p.name}</h3>
+          <span className="proj-subtitle">{p.subtitle}</span>
+        </div>
+        <div className="proj-trigger-right">
+          <span className={`proj-badge badge-${p.badge.toLowerCase()}`}>{p.badge}</span>
+          <span className="proj-chevron" aria-hidden="true">+</span>
+        </div>
+      </div>
+
+      <div className="proj-body">
+        <div className="proj-inner">
+          <p className="proj-desc">{p.desc}</p>
+          <div className="proj-tags">
+            {p.tags.map(t => <span key={t} className="proj-tag">{t}</span>)}
+          </div>
+          <div className="proj-actions">
+            {p.github && <a href={p.github} target="_blank" rel="noreferrer" className="proj-link">GitHub ↗</a>}
+            {p.live && <a href={p.live} target="_blank" rel="noreferrer" className="proj-link proj-link-live">Live ↗</a>}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Projects() {
   const [ref, inView] = useInView()
-  const tilt = useTilt(5)
+  const [openIdx, setOpenIdx] = useState(0)
   const [selected, setSelected] = useState(null)
 
   return (
     <section id="projects" className="section projects-bg" ref={ref}>
       <div className="container">
         <h2 className="section-title">Projects</h2>
-        <div className="projects-grid">
+        <div className={`proj-accordion reveal ${inView ? 'visible' : ''}`}>
           {projects.map((p, i) => (
-            <div
-              key={i}
-              ref={tilt.ref}
-              onMouseMove={tilt.onMouseMove}
-              onMouseLeave={tilt.onMouseLeave}
-              className={`card project-card reveal ${inView ? 'visible' : ''}`}
-              style={{ transitionDelay: `${i * 0.12}s` }}
-            >
-              <div className="project-header">
-                <span className="project-num">{p.num}</span>
-                <span className={`project-badge badge-${p.badge.toLowerCase()}`}>{p.badge}</span>
-              </div>
-              <h3 className="project-name">{p.name}</h3>
-              <p className="project-subtitle">{p.subtitle}</p>
-              <p className="project-desc">{p.desc}</p>
-              <ul className="project-highlights">
-                {p.highlights.map((h, j) => <li key={j}>{h}</li>)}
-              </ul>
-              <div className="project-footer">
-                <div className="project-tags">
-                  {p.tags.map(t => (
-                    <span key={t} className="tag project-tag">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="project-links">
-                  {p.github && <a href={p.github} target="_blank" rel="noreferrer" className="proj-link">GitHub ↗</a>}
-                  {p.live && <a href={p.live} target="_blank" rel="noreferrer" className="proj-link proj-link-live">Live ↗</a>}
-                </div>
-              </div>
-              <button
-                className={`proj-case-study-btn ${p.nda ? 'proj-case-study-nda' : ''}`}
-                onClick={() => !p.nda && setSelected(p)}
-                disabled={p.nda}
-              >
-                {p.nda ? 'Restricted — NDA 🔒' : 'View Case Study →'}
-              </button>
+            <div key={i} className="proj-item-wrap">
+              <ProjectItem
+                p={p}
+                isOpen={openIdx === i}
+                onToggle={() => setOpenIdx(openIdx === i ? -1 : i)}
+              />
+              {openIdx === i && !p.nda && (
+                <button className="proj-case-study-btn" onClick={() => setSelected(p)}>
+                  View Case Study →
+                </button>
+              )}
+              {openIdx === i && p.nda && (
+                <button className="proj-case-study-btn proj-case-study-nda" disabled>
+                  Restricted — NDA 🔒
+                </button>
+              )}
             </div>
           ))}
         </div>

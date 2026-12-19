@@ -1,20 +1,17 @@
-.skills-bg { background: var(--bg2); }
+.skills-bg { background: transparent; }
 
-/* ── Tree Root ── */
 .tree-root {
   display: flex;
   flex-direction: column;
   padding-left: 8px;
 }
 
-/* ── Tree Node ── */
 .tree-node {
   display: flex;
   gap: 16px;
   position: relative;
 }
 
-/* ── Spine (dot + vertical line) ── */
 .tree-spine {
   display: flex;
   flex-direction: column;
@@ -34,11 +31,10 @@
   flex: 1;
   width: 0;
   border-left: 2px dashed;
-  opacity: 0.35;
+  opacity: 0.3;
   min-height: 24px;
 }
 
-/* ── Content ── */
 .tree-content {
   flex: 1;
   padding-bottom: 24px;
@@ -51,23 +47,29 @@
   gap: 10px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px 18px;
+  border-radius: 999px;
+  padding: 12px 20px;
   cursor: pointer;
   width: 100%;
   text-align: left;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   color: var(--text-h);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
 }
 .tree-header:hover {
   border-color: var(--group-color);
+  background: color-mix(in srgb, var(--group-color) 8%, var(--surface));
   box-shadow: 0 0 0 1px var(--group-color),
-              0 4px 20px color-mix(in srgb, var(--group-color) 20%, transparent);
+              0 4px 24px color-mix(in srgb, var(--group-color) 20%, transparent),
+              inset 0 1px 0 rgba(255,255,255,0.08);
 }
 .tree-title {
   font-size: 0.95rem;
   font-weight: 600;
   flex: 1;
+  font-family: var(--head);
 }
 .tree-chevron {
   font-size: 0.6rem;
@@ -75,11 +77,10 @@
   transition: transform 0.25s ease;
 }
 
-/* ── Count Badge ── */
 .skill-count-badge {
   min-width: 22px;
   height: 22px;
-  border-radius: 11px;
+  border-radius: 999px;
   padding: 0 7px;
   font-size: 0.7rem;
   font-weight: 700;
@@ -91,7 +92,6 @@
   flex-shrink: 0;
 }
 
-/* ── Category Icon ── */
 .category-icon {
   font-size: 1.05rem;
   display: flex;
@@ -99,7 +99,6 @@
   flex-shrink: 0;
 }
 
-/* ── Leaf Rows ── */
 .tree-leaves {
   margin-top: 10px;
   display: flex;
@@ -121,7 +120,7 @@
   width: 24px;
   height: 0;
   border-top: 2px dashed;
-  opacity: 0.35;
+  opacity: 0.3;
 }
 .leaf-dot {
   width: 7px;
@@ -131,13 +130,13 @@
   opacity: 0.8;
 }
 
-/* ── Skill Tags ── */
 .skill-tag {
   opacity: 0;
   transform: scale(0.8);
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  border-radius: 999px;
   transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
   text-decoration: none;
   color: var(--accent2);
@@ -147,14 +146,13 @@
   animation: scaleIn 0.35s ease forwards;
 }
 .skill-tag:hover {
-  background: color-mix(in srgb, var(--group-color, var(--accent)) 20%, transparent);
+  background: color-mix(in srgb, var(--group-color, var(--accent)) 18%, transparent);
   border-color: var(--group-color, var(--accent));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--group-color, var(--accent)) 50%, transparent),
-              0 0 16px color-mix(in srgb, var(--group-color, var(--accent)) 25%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--group-color, var(--accent)) 45%, transparent);
   transform: scale(1.08);
+  color: #fff;
 }
 
-/* ── Skill Icon inside tag ── */
 .skill-icon {
   display: flex;
   align-items: center;

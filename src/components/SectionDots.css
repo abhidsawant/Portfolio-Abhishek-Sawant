@@ -1,20 +1,20 @@
 .section-dots {
   position: fixed;
-  right: 24px;
+  right: 20px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   z-index: 500;
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--border);
-  border: 1px solid var(--text);
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
   transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
   display: block;
 }
@@ -27,7 +27,8 @@
 .dot.active {
   background: var(--accent2);
   transform: scale(1.4);
-  box-shadow: 0 0 8px rgba(167,139,250,0.7);
+  box-shadow: 0 0 10px rgba(124,108,255,0.8), 0 0 20px rgba(124,108,255,0.3);
+  border-color: var(--accent2);
 }
 
 @media (max-width: 768px) {

@@ -1,11 +1,15 @@
-.edu-degree { font-size: 1.1rem; margin-bottom: 6px; }
+.edu-degree {
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+  font-family: var(--head);
+}
 .edu-school { color: var(--accent2); font-size: 0.9rem; }
 
 .edu-card {
   transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
 }
 .edu-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 40px rgba(124,106,255,0.2);
-  border-color: rgba(124,106,255,0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(124,108,255,0.18);
+  border-color: rgba(124,108,255,0.35);
 }

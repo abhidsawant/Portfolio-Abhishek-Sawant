@@ -163,48 +163,10 @@
   padding-bottom: 80px;
   position: relative;
   z-index: 1;
-  transform-style: preserve-3d;
-  transition: transform 0.12s ease-out;
-  will-change: transform;
 }
 
-/* Halo ring behind the name */
-.hero-halo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -52%);
-  width: min(520px, 90vw);
-  height: min(520px, 90vw);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.halo-ring {
-  transform-origin: 250px 250px;
-}
-
-.halo-ring-1 {
-  stroke-dasharray: 420 900;
-  animation: halo-spin 12s linear infinite;
-}
-
-.halo-ring-2 {
-  stroke-dasharray: 280 1100;
-  animation: halo-spin 18s linear infinite reverse;
-}
-
-.halo-ring-3 {
-  animation: halo-spin 20s linear infinite reverse;
-}
-
-@keyframes halo-spin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-/* push all direct children in front of halo */
-.hero-inner > *:not(.hero-halo) {
+/* push all direct children in front of background */
+.hero-inner > * {
   position: relative;
   z-index: 1;
 }
@@ -224,19 +186,21 @@
 
 .hero-badge {
   margin-bottom: 8px;
+  border-radius: 999px;
   animation: pulse-glow 2.5s ease-in-out infinite;
 }
 
 .hero-name {
   font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 700;
-  background: linear-gradient(270deg, #e8e8f0, var(--accent2), #e8e8f0);
-  background-size: 300% 300%;
+  font-weight: 800;
+  background: linear-gradient(100deg, var(--accent), var(--cyan) 55%, var(--pink));
+  background-size: 200% 100%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
   line-height: 1.1;
-  animation: fadeUp 0.7s ease 0.25s forwards, gradientShift 5s ease infinite;
+  letter-spacing: -0.03em;
+  animation: fadeUp 0.7s ease 0.25s forwards, sheen 8s linear infinite;
 }
 
 .hero-title {
@@ -303,58 +267,7 @@
   }
 }
 
-.btn-primary, .btn-outline, .btn-download {
-  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.2s, border-color 0.2s, color 0.2s, background 0.2s;
-}
-
-/* shimmer button */
-.btn-primary {
-  background: var(--accent);
-  color: #fff;
-  padding: 12px 28px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.btn-primary:hover {
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(124,106,255,0.4);
-}
-.btn-shine::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.25) 50%, transparent 60%);
-  background-size: 200% 100%;
-  background-position: -200% center;
-  transition: background-position 0.5s;
-}
-.btn-shine:hover::after { background-position: 200% center; }
-
-.btn-outline {
-  border: 1px solid var(--border);
-  color: var(--text-h);
-  padding: 12px 28px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  transition: border-color 0.2s, transform 0.2s, color 0.2s;
-}
-.btn-outline:hover { border-color: var(--accent2); color: var(--accent2); }
-
-.btn-download {
-  border: 1px solid rgba(52, 211, 153, 0.4);
-  color: var(--green);
-  padding: 12px 28px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  transition: background 0.2s, transform 0.2s;
-}
-.btn-download:hover { background: rgba(52, 211, 153, 0.1); color: var(--green); }
+/* Buttons are defined globally in index.css */
 
 .hero-links {
   display: flex;
@@ -370,13 +283,12 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-glow-purple, .hero-glow-green { animation: none; }
   .hero-badge { animation: none; }
-  .hero-name { animation: fadeUp 0.7s ease 0.25s forwards; background: none; -webkit-text-fill-color: var(--text-h); }
+  .hero-name { animation: fadeUp 0.7s ease 0.25s forwards; background: none; -webkit-text-fill-color: var(--text-h); color: var(--text-h); }
   .anim-1, .anim-2, .anim-3, .anim-4, .anim-5, .anim-6, .anim-7 {
     opacity: 1;
     animation: none;
   }
   .cursor { animation: none; }
   .btn-shine::after { display: none; }
-  .halo-ring { animation: none; }
   .hero-inner { transition: none; }
 }

@@ -1,5 +1,5 @@
+import { useState } from 'react'
 import useInView from '../hooks/useInView'
-import useTilt from '../hooks/useTilt'
 import './Experience.css'
 
 const jobs = [
@@ -35,44 +35,56 @@ const jobs = [
   },
 ]
 
-function ExpCard({ job, inView, delay }) {
-  const tilt = useTilt(5)
+function AccordionItem({ job, isOpen, onToggle, isLast }) {
   return (
-    <div
-      ref={tilt.ref}
-      onMouseMove={tilt.onMouseMove}
-      onMouseLeave={tilt.onMouseLeave}
-      className={`card exp-card reveal ${inView ? 'visible' : ''}`}
-      style={{ transitionDelay: delay }}
-    >
-      <div className="exp-header">
-        <div>
+    <div className={`exp-item${isOpen ? ' open' : ''}${isLast ? ' last' : ''}`}>
+      <div
+        className="exp-trigger"
+        onClick={onToggle}
+        onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onToggle())}
+        tabIndex={0}
+        role="button"
+        aria-expanded={isOpen}
+      >
+        <div className="exp-trigger-left">
           <h3 className="exp-role">{job.role}</h3>
-          <p className="exp-company">{job.company} · {job.location}</p>
+          <span className="exp-company">{job.company} · {job.location}</span>
         </div>
-        <div className="exp-header-right">
+        <div className="exp-trigger-right">
           {job.award && <span className="exp-award">🏆 {job.award}</span>}
-          <span className="exp-period tag">{job.period}</span>
+          <span className="exp-period">{job.period}</span>
+          <span className="exp-chevron" aria-hidden="true">+</span>
         </div>
       </div>
-      <p className="exp-stack">{job.stack}</p>
-      <ul className="exp-points">
-        {job.points.map((p, j) => <li key={j}>{p}</li>)}
-      </ul>
+      <div className="exp-body">
+        <div className="exp-inner">
+          <p className="exp-stack">{job.stack}</p>
+          <ul className="exp-points">
+            {job.points.map((p, i) => <li key={i}>{p}</li>)}
+          </ul>
+        </div>
+      </div>
     </div>
   )
 }
 
 export default function Experience() {
   const [ref, inView] = useInView()
+  const [openIdx, setOpenIdx] = useState(0)
 
   return (
     <section id="experience" className="section" ref={ref}>
       <div className="container">
         <h2 className="section-title">Experience</h2>
-        <div className="exp-list">
+        <div className={`exp-accordion reveal ${inView ? 'visible' : ''}`}>
           {jobs.map((job, i) => (
-            <ExpCard key={i} job={job} inView={inView} delay={`${i * 0.15}s`} />
+            <AccordionItem
+              key={i}
+              job={job}
+              isOpen={openIdx === i}
+              onToggle={() => setOpenIdx(openIdx === i ? -1 : i)}
+              isLast={i === jobs.length - 1}
+            />
           ))}
         </div>
       </div>

@@ -5,10 +5,11 @@ import {
   SiMaterialdesign, SiTailwindcss, SiBootstrap, SiHtml5, SiCss,
   SiWebpack, SiGit, SiGithub,
   SiJest, SiMysql, SiPostgresql, SiMongodb,
+  SiDocker, SiVercel, SiSwagger, SiPostman,
+  SiAnthropic,
 } from 'react-icons/si'
 import { TbAtom2 } from 'react-icons/tb'
-import { FaMobileAlt, FaCode, FaPalette, FaTools, FaFlask, FaDatabase, FaRobot, FaBrain } from 'react-icons/fa'
-import { SiAnthropic } from 'react-icons/si'
+import { FaMobileAlt, FaCode, FaPalette, FaTools, FaFlask, FaDatabase, FaRobot, FaBrain, FaGlobe, FaCloud } from 'react-icons/fa'
 import './Skills.css'
 
 const skillIcons = {
@@ -37,6 +38,17 @@ const skillIcons = {
   'Codex': <FaBrain />,
   'GitHub Copilot': <SiGithub />,
   'Zustand': <TbAtom2 />,
+  'React Query': <SiReact />,
+  'React Hook Form': <SiReact />,
+  'Yup': <FaCode />,
+  'shadcn/ui': <FaPalette />,
+  'i18n': <FaGlobe />,
+  'Swagger': <SiSwagger />,
+  'Postman': <SiPostman />,
+  'Docker': <SiDocker />,
+  'AWS (EC2, S3)': <FaCloud />,
+  'Vercel': <SiVercel />,
+  'React Testing Library': <SiReact />,
 }
 
 const skillDocs = {
@@ -73,7 +85,18 @@ const skillDocs = {
   'Claude AI': 'https://docs.anthropic.com',
   'Codex': 'https://platform.openai.com/docs/guides/code',
   'GitHub Copilot': 'https://docs.github.com/en/copilot',
-  'Zustand': "https://zustand.docs.pmnd.rs",
+  'Zustand': 'https://zustand.docs.pmnd.rs',
+  'React Query': 'https://tanstack.com/query/latest',
+  'React Hook Form': 'https://react-hook-form.com',
+  'Yup': 'https://github.com/jquense/yup',
+  'shadcn/ui': 'https://ui.shadcn.com',
+  'i18n': 'https://www.i18next.com',
+  'Swagger': 'https://swagger.io/docs/',
+  'Postman': 'https://learning.postman.com/docs/getting-started/introduction/',
+  'Docker': 'https://docs.docker.com',
+  'AWS (EC2, S3)': 'https://docs.aws.amazon.com',
+  'Vercel': 'https://vercel.com/docs',
+  'React Testing Library': 'https://testing-library.com/docs/react-testing-library/intro/',
 }
 
 const groups = [
@@ -81,25 +104,25 @@ const groups = [
     title: 'Languages & Frameworks',
     icon: <FaCode />,
     color: '#7c6aff',
-    skills: ['JavaScript (ES6+)', 'TypeScript', 'React.js', 'Next.js', 'React Native', 'React Hooks', 'Redux', 'Zustand', 'Node.js', 'Express.js'],
+    skills: ['JavaScript (ES6+)', 'TypeScript', 'React.js', 'Next.js', 'React Native', 'React Hooks', 'Redux', 'Zustand', 'React Query', 'React Hook Form', 'Yup', 'Node.js', 'Express.js'],
   },
   {
     title: 'UI & Styling',
     icon: <FaPalette />,
     color: '#a78bfa',
-    skills: ['Material UI', 'Tailwind CSS', 'Bootstrap', 'Ag-Grid React', 'HTML5', 'CSS3', 'Responsive Design'],
+    skills: ['Material UI', 'Tailwind CSS', 'shadcn/ui', 'Bootstrap', 'Ag-Grid React', 'HTML5', 'CSS3', 'Responsive Design', 'i18n'],
   },
   {
     title: 'Performance & Tooling',
     icon: <FaTools />,
     color: '#34d399',
-    skills: ['Webpack', 'Code Splitting', 'Tree Shaking', 'Git', 'GitHub', 'REST APIs', 'CI/CD'],
+    skills: ['Webpack', 'Code Splitting', 'Tree Shaking', 'Git', 'GitHub', 'REST APIs', 'Swagger', 'Postman', 'CI/CD', 'Docker', 'AWS (EC2, S3)', 'Vercel'],
   },
   {
     title: 'Testing & Methodology',
     icon: <FaFlask />,
     color: '#f59e0b',
-    skills: ['Jest', 'Agile/Scrum', 'Code Reviews', 'Cross-browser Compatibility'],
+    skills: ['Jest', 'React Testing Library', 'Agile/Scrum', 'Code Reviews', 'Cross-browser Compatibility'],
   },
   {
     title: 'Databases',
