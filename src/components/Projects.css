@@ -29,6 +29,15 @@
   box-shadow: 0 0 22px var(--accent), 0 0 40px rgba(124,108,255,0.3);
 }
 
+@media (max-width: 768px) {
+  .proj-item::before { display: none; }
+  .proj-trigger { padding-left: 0; }
+  .proj-inner { padding-left: 0; }
+  .proj-case-study-btn { margin-left: 0; width: 100%; }
+  .proj-subtitle { font-size: 0.8rem; }
+  .proj-name { font-size: 1.05rem; }
+}
+
 /* ── Trigger ── */
 .proj-trigger {
   display: flex;
@@ -102,13 +111,13 @@
 }
 
 .proj-chevron {
-  font-size: 1.4rem;
+  font-size: 1rem;
   color: var(--cyan);
   line-height: 1;
   transition: transform 0.3s ease;
   display: inline-block;
 }
-.proj-item.open .proj-chevron { transform: rotate(45deg); }
+.proj-item.open .proj-chevron { transform: rotate(90deg); }
 
 /* ── Smooth expand ── */
 .proj-body {

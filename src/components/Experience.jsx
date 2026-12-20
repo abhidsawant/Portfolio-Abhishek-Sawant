@@ -53,7 +53,7 @@ function AccordionItem({ job, isOpen, onToggle, isLast }) {
         <div className="exp-trigger-right">
           {job.award && <span className="exp-award">🏆 {job.award}</span>}
           <span className="exp-period">{job.period}</span>
-          <span className="exp-chevron" aria-hidden="true">+</span>
+          <span className="exp-chevron" aria-hidden="true">▶</span>
         </div>
       </div>
       <div className="exp-body">

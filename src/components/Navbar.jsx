@@ -58,7 +58,7 @@ export default function Navbar({ onOpenPalette }) {
               <kbd>K</kbd>
             </span>
           </button>
-          <button className="hamburger" onClick={() => setOpen(o => !o)} aria-label="Toggle menu">
+          <button className={`hamburger${open ? ' is-open' : ''}`} onClick={() => setOpen(o => !o)} aria-label="Toggle menu">
             <span /><span /><span />
           </button>
         </div>

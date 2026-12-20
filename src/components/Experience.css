@@ -83,14 +83,14 @@
 }
 
 .exp-chevron {
-  font-size: 1.4rem;
+  font-size: 1rem;
   color: var(--cyan);
   line-height: 1;
   transition: transform 0.3s ease;
   display: inline-block;
 }
 .exp-item.open .exp-chevron {
-  transform: rotate(45deg);
+  transform: rotate(90deg);
 }
 
 /* ── Smooth expand via grid-template-rows ── */
@@ -146,4 +146,36 @@
   border: 1px solid var(--border);
   color: var(--text-h);
   white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .exp-item::before { display: none; }
+
+  .exp-trigger {
+    padding-left: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .exp-trigger-left { flex: 1; min-width: 0; }
+
+  .exp-trigger-right {
+    max-width: 100%;
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    padding-top: 0;
+  }
+
+  /* push chevron to the far right */
+  .exp-chevron { margin-left: auto; }
+
+  .exp-inner { padding-left: 0; }
+  .exp-role { font-size: 1.05rem; }
+  .exp-company { font-size: 0.85rem; }
+  .exp-period { font-size: 0.75rem; padding: 2px 10px; }
+  .exp-award { font-size: 0.75rem; padding: 0.22rem 0.7rem; white-space: normal; }
 }

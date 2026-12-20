@@ -787,7 +787,7 @@ function ProjectItem({ p, isOpen, onToggle }) {
         </div>
         <div className="proj-trigger-right">
           <span className={`proj-badge badge-${p.badge.toLowerCase()}`}>{p.badge}</span>
-          <span className="proj-chevron" aria-hidden="true">+</span>
+          <span className="proj-chevron" aria-hidden="true">▶</span>
         </div>
       </div>
 
