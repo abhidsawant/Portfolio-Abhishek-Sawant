@@ -4,8 +4,8 @@ import './About.css'
 
 // Ordered by impact: lead with results, end with tenure
 const stats = [
-  { value: '70+', label: 'Bugs Resolved' },
-  { value: '12+', label: 'Major User Stories' },
+  { value: '90+', label: 'Bugs Resolved' },
+  { value: '18+', label: 'Major User Stories' },
   { value: '2', label: 'Global Pharma Clients' },
   { value: '1+', label: 'Year Experience' },
 ]
