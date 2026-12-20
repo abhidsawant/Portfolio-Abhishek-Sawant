@@ -139,9 +139,15 @@ const groups = [
 ]
 
 function TreeNode({ group, inView, i, isLast }) {
+  // Change to useState(i === 0) to have the first category open by default
   const [open, setOpen] = useState(false)
+  const panelId = `skills-panel-${i}`
+
   return (
-    <div className={`tree-node reveal ${inView ? 'visible' : ''}`} style={{ transitionDelay: `${i * 0.1}s` }}>
+    <div
+      className={`tree-node reveal ${inView ? 'visible' : ''} ${open ? 'open' : ''}`}
+      style={{ transitionDelay: `${i * 0.1}s`, '--group-color': group.color }}
+    >
       {/* vertical spine */}
       <div className="tree-spine">
         <div className="tree-dot" style={{ background: group.color, boxShadow: `0 0 8px ${group.color}` }} />
@@ -150,36 +156,38 @@ function TreeNode({ group, inView, i, isLast }) {
 
       <div className="tree-content">
         {/* Group header */}
-        <button className="tree-header" onClick={() => setOpen(o => !o)} style={{ '--group-color': group.color }}>
+        <button
+          className="tree-header"
+          onClick={() => setOpen(o => !o)}
+          aria-expanded={open}
+          aria-controls={panelId}
+        >
           <span className="category-icon" style={{ color: group.color }}>{group.icon}</span>
           <span className="tree-title">{group.title}</span>
           <span className="skill-count-badge" style={{ background: group.color }}>{group.skills.length}</span>
           <span className="tree-chevron" style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}>▶</span>
         </button>
 
-        {/* Skills leaf nodes */}
-        {open && (
+        {/* Skills: horizontal wrapping row, animated open/close */}
+        <div className="tree-leaves-wrap" id={panelId} inert={!open}>
           <div className="tree-leaves">
-            {group.skills.map((s, j) => (
-              <div key={s} className="tree-leaf-row">
-                <div className="leaf-connector">
-                  <div className="leaf-line" style={{ borderColor: group.color }} />
-                  <div className="leaf-dot" style={{ background: group.color }} />
-                </div>
+            <div className="tree-leaves-inner">
+              {group.skills.map((s, j) => (
                 <a
-                  href={skillDocs[s] || '#'}
+                  key={s}
+                  href={skillDocs[s]}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`tag skill-tag ${inView ? 'tag-visible' : ''}`}
-                  style={{ animationDelay: `${0.2 + i * 0.1 + j * 0.05}s`, '--group-color': group.color }}
+                  className="tag skill-tag"
+                  style={{ '--j': j }}
                 >
                   {skillIcons[s] && <span className="skill-icon">{skillIcons[s]}</span>}
                   {s}
                 </a>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   )
