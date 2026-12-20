@@ -1,20 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SiGithub } from 'react-icons/si'
 import useInView from '../hooks/useInView'
 import './GitHub.css'
 
 const USERNAME = 'abhidsawant'
+const CACHE_KEY = `gh-data-${USERNAME}`
+const CACHE_MS = 10 * 60 * 1000 // 10 min, protects the 60 req/hour unauthenticated limit
 
 const LANG_COLORS = {
   JavaScript: '#f7df1e', TypeScript: '#3178c6', Python: '#3572A5',
   HTML: '#e34c26', CSS: '#563d7c', Shell: '#89e051',
   default: '#7c6aff',
 }
+const colorFor = lang => LANG_COLORS[lang] || LANG_COLORS.default
+
+/* ───────── helpers ───────── */
 
 function timeAgo(dateStr) {
-  const diff = Date.now() - new Date(dateStr)
-  const days = Math.floor(diff / 86400000)
-  if (days === 0) return 'today'
+  if (!dateStr) return ''
+  const days = Math.floor((Date.now() - new Date(dateStr)) / 86400000)
+  if (days <= 0) return 'today'
   if (days === 1) return '1 day ago'
   if (days < 30) return `${days} days ago`
   const months = Math.floor(days / 30)
@@ -23,270 +28,381 @@ function timeAgo(dateStr) {
   return `${Math.floor(months / 12)}y ago`
 }
 
-// Deterministic pseudo-random from a numeric seed
-function seededRand(seed) {
-  const x = Math.sin(seed + 1) * 10000
-  return x - Math.floor(x)
+async function getJson(url) {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`)
+  return res.json()
 }
 
-// Build a 52-week contribution grid seeded from real repo push dates
-function buildContribGrid(repos) {
-  const WEEKS = 52
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+function loadCache() {
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY)
+    if (!raw) return null
+    const { t, d } = JSON.parse(raw)
+    return Date.now() - t < CACHE_MS ? d : null
+  } catch { return null }
+}
+function saveCache(d) {
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d })) } catch { /* ignore */ }
+}
 
-  const base = new Date(today)
-  base.setDate(base.getDate() - WEEKS * 7)
-  base.setDate(base.getDate() - base.getDay()) // rewind to Sunday
+// group the flat day list into Sunday-first week columns
+function buildWeeks(days) {
+  const weeks = []
+  let week = []
+  const pad = new Date(`${days[0].date}T00:00:00`).getDay()
+  for (let i = 0; i < pad; i++) week.push(null)
+  days.forEach(d => {
+    week.push(d)
+    if (week.length === 7) { weeks.push(week); week = [] }
+  })
+  if (week.length) weeks.push(week)
+  return weeks
+}
 
-  // mark days with real push activity
-  const activeSet = new Set()
-  repos.forEach(r => {
-    if (r.pushed_at) {
-      const d = new Date(r.pushed_at)
-      d.setHours(0, 0, 0, 0)
-      activeSet.add(d.getTime())
-      for (let offset = -2; offset <= 2; offset++) {
-        const near = new Date(d)
-        near.setDate(near.getDate() + offset)
-        // deterministic: use timestamp as seed
-        if (seededRand(near.getTime() / 86400000) > 0.4) activeSet.add(near.getTime())
-      }
+function getStreaks(days) {
+  let longest = 0
+  let run = 0
+  days.forEach(d => {
+    if (d.count > 0) { run++; longest = Math.max(longest, run) } else run = 0
+  })
+  let current = 0
+  let i = days.length - 1
+  if (i >= 0 && days[i].count === 0) i-- // today may not have a commit yet
+  while (i >= 0 && days[i].count > 0) { current++; i-- }
+  return { longest, current }
+}
+
+/* ───────── contribution calendar (real data) ───────── */
+
+function Contributions({ contrib, inView }) {
+  const scrollRef = useRef(null)
+  const days = contrib.contributions
+  const weeks = buildWeeks(days)
+  const total = contrib.total?.lastYear ?? days.reduce((a, d) => a + d.count, 0)
+  const { longest, current } = getStreaks(days)
+
+  // month labels: first week where the month changes
+  let labels = []
+  let lastMonth = -1
+  weeks.forEach((week, w) => {
+    const first = week.find(Boolean)
+    const m = new Date(`${first.date}T00:00:00`).getMonth()
+    if (m !== lastMonth) {
+      labels.push({ w, text: new Date(`${first.date}T00:00:00`).toLocaleString('default', { month: 'short' }) })
+      lastMonth = m
     }
   })
+  if (labels.length > 1 && labels[1].w - labels[0].w < 3) labels = labels.slice(1)
+  const labelAt = Object.fromEntries(labels.map(l => [l.w, l.text]))
 
-  // build grid: weeks × 7 days
-  const grid = []
-  for (let w = 0; w < WEEKS; w++) {
-    const week = []
-    for (let d = 0; d < 7; d++) {
-      const cell = new Date(base)
-      cell.setDate(base.getDate() + w * 7 + d)
-      cell.setHours(0, 0, 0, 0)
-      if (cell > today) { week.push(-1); continue }
+  // start scrolled to the most recent weeks on small screens
+  useEffect(() => {
+    const el = scrollRef.current
+    if (el) el.scrollLeft = el.scrollWidth
+  }, [])
 
-      const seed = cell.getTime() / 86400000
-      const isActive = activeSet.has(cell.getTime())
-      let level = 0
-      if (isActive) {
-        level = Math.floor(seededRand(seed) * 3) + 2  // 2-4
-      } else if (seededRand(seed + 0.5) < 0.12) {
-        level = 1
-      }
-      week.push(level)
-    }
-    grid.push(week)
-  }
-  return { grid, base }
-}
-
-function ContribGraph({ repos }) {
-  const { grid, base } = buildContribGrid(repos)
-  const DAYS = ['', 'Mon', '', 'Wed', '', 'Fri', '']
-
-  // month labels: find first week of each month
-  const monthLabels = []
-  for (let w = 0; w < grid.length; w++) {
-    const d = new Date(base)
-    d.setDate(base.getDate() + w * 7)
-    if (w === 0 || d.getDate() <= 7) {
-      monthLabels.push({ w, label: d.toLocaleString('default', { month: 'short' }) })
-    }
-  }
-
-  const totalContribs = grid.flat().filter(v => v > 0).length
+  const stats = [
+    { value: total.toLocaleString(), label: 'Contributions in the last year' },
+    { value: longest, label: 'Longest streak (days)' },
+    { value: current, label: 'Current streak (days)' },
+  ]
 
   return (
-    <div className="gh-contrib-wrap card">
-      <div className="gh-contrib-header">
-        <span className="gh-contrib-title">Contribution Activity</span>
-        <span className="gh-contrib-count">{totalContribs} active days in the last year</span>
+    <div className={`gh-block reveal ${inView ? 'visible' : ''}`} style={{ transitionDelay: '0.1s' }}>
+      <h3 className="gh-label">Contribution activity</h3>
+
+      <div className="gh-contrib-stats">
+        {stats.map(s => (
+          <div key={s.label} className="gh-big-stat">
+            <span className="gh-big-value">{s.value}</span>
+            <span className="gh-big-label">{s.label}</span>
+          </div>
+        ))}
       </div>
-      <div className="gh-contrib-graph">
-        {/* Month labels */}
-        <div className="gh-contrib-months">
-          <div className="gh-contrib-day-spacer" />
-          <div className="gh-contrib-month-row">
-            {grid.map((_, w) => {
-              const ml = monthLabels.find(m => m.w === w)
-              return <div key={w} className="gh-contrib-month-cell">{ml ? ml.label : ''}</div>
-            })}
+
+      <div className="gh-heat-scroll" ref={scrollRef}>
+        <div className="gh-heat" role="img" aria-label={`${total} contributions in the last year`}>
+          <div className="gh-heat-days" aria-hidden="true">
+            <span />
+            {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((d, i) => <span key={i}>{d}</span>)}
           </div>
-        </div>
-        {/* Grid */}
-        <div className="gh-contrib-body">
-          <div className="gh-contrib-days">
-            {DAYS.map((d, i) => <div key={i} className="gh-contrib-day-label">{d}</div>)}
-          </div>
-          <div className="gh-contrib-cells">
-            {grid.map((week, w) => (
-              <div key={w} className="gh-contrib-week">
-                {week.map((level, d) => (
-                  <div
-                    key={d}
-                    className={`gh-contrib-cell ${level === -1 ? 'gh-cell-future' : `gh-cell-${level}`}`}
-                    title={level > 0 ? `${level} contribution${level > 1 ? 's' : ''}` : ''}
+          {weeks.map((week, w) => (
+            <div key={w} className="gh-heat-week" style={{ '--w': w }}>
+              <span className="gh-heat-month" aria-hidden="true">{labelAt[w] || ''}</span>
+              {week.map((d, i) =>
+                d ? (
+                  <span
+                    key={i}
+                    className={`gh-cell gh-cell-${d.level} ${inView ? 'gh-cell-in' : ''}`}
+                    title={`${d.count} contribution${d.count === 1 ? '' : 's'} on ${new Date(`${d.date}T00:00:00`).toLocaleDateString('default', { month: 'short', day: 'numeric', year: 'numeric' })}`}
                   />
-                ))}
-              </div>
-            ))}
-          </div>
+                ) : <span key={i} className="gh-cell gh-cell-empty" />
+              )}
+            </div>
+          ))}
         </div>
-        {/* Legend */}
-        <div className="gh-contrib-legend">
-          <span>Less</span>
-          {[0, 1, 2, 3, 4].map(l => <div key={l} className={`gh-contrib-cell gh-cell-${l}`} />)}
-          <span>More</span>
-        </div>
+      </div>
+
+      <div className="gh-heat-foot">
+        <span className="gh-source">Data: GitHub contribution calendar</span>
+        <span className="gh-legend" aria-hidden="true">
+          Less
+          {[0, 1, 2, 3, 4].map(l => <span key={l} className={`gh-cell gh-cell-${l}`} />)}
+          More
+        </span>
       </div>
     </div>
   )
 }
 
-function LangBar({ repos }) {
+/* ───────── languages (stacked bar) ───────── */
+
+function Languages({ repos, inView }) {
   const counts = {}
-  repos.forEach(r => {
-    if (r.language) counts[r.language] = (counts[r.language] || 0) + 1
-  })
+  repos.forEach(r => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1 })
   const total = Object.values(counts).reduce((a, b) => a + b, 0)
   if (total === 0) return null
 
-  const sorted = Object.entries(counts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6)
+  const shown = sorted.reduce((a, [, c]) => a + c, 0)
 
   return (
-    <div className="gh-lang-wrap card">
-      <span className="gh-lang-title">Language Distribution</span>
-      <div className="gh-lang-list">
-        {sorted.map(([lang, count]) => {
-          const pct = Math.round((count / total) * 100)
-          return (
-            <div key={lang} className="gh-lang-row">
-              <div className="gh-lang-meta">
-                <span className="gh-lang-dot" style={{ background: LANG_COLORS[lang] || LANG_COLORS.default }} />
-                <span className="gh-lang-name">{lang}</span>
-                <span className="gh-lang-pct">{pct}%</span>
-              </div>
-              <div className="gh-lang-track">
-                <div
-                  className="gh-lang-fill"
-                  style={{ width: `${pct}%`, background: LANG_COLORS[lang] || LANG_COLORS.default }}
-                />
-              </div>
-            </div>
-          )
-        })}
+    <div className={`gh-block reveal ${inView ? 'visible' : ''}`} style={{ transitionDelay: '0.15s' }}>
+      <h3 className="gh-label">Languages by repository</h3>
+      <div
+        className="gh-langbar"
+        role="img"
+        aria-label={sorted.map(([l, c]) => `${l} ${Math.round((c / total) * 100)}%`).join(', ')}
+      >
+        {sorted.map(([lang, count]) => (
+          <span key={lang} style={{ flexGrow: count, background: colorFor(lang) }} />
+        ))}
       </div>
+      <ul className="gh-langlist">
+        {sorted.map(([lang, count]) => (
+          <li key={lang}>
+            <span className="gh-lang-dot" style={{ background: colorFor(lang) }} />
+            <span className="gh-lang-name">{lang}</span>
+            <span className="gh-lang-pct">{Math.round((count / shown) * 100)}%</span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
 
+/* ───────── repositories (filter, sort, expand) ───────── */
+
+const PREVIEW_COUNT = 6
+
+// Product-Management_UI -> Product Management UI (real name stays in the link title)
+const prettyName = name => name.replace(/[-_]+/g, ' ')
+
+function RepoList({ repos, inView }) {
+  const [sort, setSort] = useState('recent') // recent | stars
+  const [lang, setLang] = useState('All')
+  const [expanded, setExpanded] = useState(false)
+
+  // top 5 languages by repo count
+  const counts = {}
+  repos.forEach(r => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1 })
+  const langs = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([l]) => l)
+  const hasStars = repos.some(r => r.stargazers_count >= 2)
+
+  const filtered = repos.filter(r => lang === 'All' || r.language === lang)
+  const sorted = [...filtered].sort((a, b) =>
+    sort === 'stars'
+      ? b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at)
+      : new Date(b.pushed_at) - new Date(a.pushed_at)
+  )
+  const visible = expanded ? sorted : sorted.slice(0, PREVIEW_COUNT)
+  const hidden = sorted.length - visible.length
+
+  const pick = fn => v => { fn(v); setExpanded(false) }
+
+  return (
+    <div className={`gh-block reveal ${inView ? 'visible' : ''}`} style={{ transitionDelay: '0.2s' }}>
+      <div className="gh-repo-head">
+        <h3 className="gh-label">Recently active repositories</h3>
+        {hasStars && (
+        <div className="gh-sort" role="group" aria-label="Sort repositories">
+          {[['recent', 'Recent'], ['stars', 'Most starred']].map(([key, text]) => (
+            <button key={key} type="button" aria-pressed={sort === key} onClick={() => pick(setSort)(key)}>
+              {text}
+            </button>
+          ))}
+        </div>
+        )}
+      </div>
+
+      {langs.length > 1 && (
+        <div className="gh-chips" role="group" aria-label="Filter by language">
+          {['All', ...langs].map(l => (
+            <button
+              key={l}
+              type="button"
+              className="gh-chip"
+              aria-pressed={lang === l}
+              onClick={() => pick(setLang)(l)}
+            >
+              {l !== 'All' && <span className="gh-lang-dot" style={{ background: colorFor(l) }} />}
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <ul className="gh-repo-list">
+        {visible.map(repo => {
+          const days = Math.floor((Date.now() - new Date(repo.pushed_at)) / 86400000)
+          const isActive = days <= 30
+          const live = /^https?:\/\//.test(repo.homepage || '') ? repo.homepage : null
+          const topics = (repo.topics || []).slice(0, 4)
+
+          return (
+            <li key={repo.id} className="gh-repo-row">
+              <div className="gh-repo-main">
+                <div className="gh-repo-titleline">
+                  <a href={repo.html_url} target="_blank" rel="noreferrer" className="gh-repo-name" title={repo.name}>
+                    {prettyName(repo.name)}
+                  </a>
+                  {isActive && (
+                    <span className="gh-active-dot" role="img" title="Pushed in the last 30 days" aria-label="Recently active" />
+                  )}
+                </div>
+                {topics.length > 0 && (
+                  <span className="gh-topics">
+                    {topics.map(t => <span key={t} className="gh-topic">{t}</span>)}
+                  </span>
+                )}
+              </div>
+
+              <span className="gh-repo-lang">
+                {repo.language && (
+                  <>
+                    <span className="gh-lang-dot" style={{ background: colorFor(repo.language) }} />
+                    {repo.language}
+                  </>
+                )}
+                {repo.stargazers_count >= 2 && <span className="gh-repo-stars">★ {repo.stargazers_count}</span>}
+              </span>
+
+              <span
+                className="gh-repo-updated"
+                title={new Date(repo.pushed_at).toLocaleDateString('default', { day: 'numeric', month: 'short', year: 'numeric' })}
+              >
+                Updated {timeAgo(repo.pushed_at)}
+              </span>
+
+              <span className="gh-repo-live">
+                {live && (
+                  <a href={live} target="_blank" rel="noreferrer" className="gh-live-link">
+                    Live demo ↗
+                  </a>
+                )}
+              </span>
+
+              <span className="gh-repo-arrow" aria-hidden="true">↗</span>
+            </li>
+          )
+        })}
+      </ul>
+
+      {(hidden > 0 || expanded) && sorted.length > PREVIEW_COUNT && (
+        <button type="button" className="gh-more" onClick={() => setExpanded(e => !e)} aria-expanded={expanded}>
+          {expanded ? 'Show fewer' : `Show ${hidden} more`}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/* ───────── section ───────── */
+
 export default function GitHub() {
   const [ref, inView] = useInView()
-  const [user, setUser]   = useState(null)
-  const [repos, setRepos] = useState([])
-  const [displayRepos, setDisplayRepos] = useState([])
+  const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError]     = useState(false)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
+    let cancelled = false
+    const cached = loadCache()
+    if (cached) { setData(cached); setLoading(false); return }
+
     Promise.all([
-      fetch(`https://api.github.com/users/${USERNAME}`).then(r => r.json()),
-      // fetch 100 for language stats, display only top 6
-      fetch(`https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=100`).then(r => r.json()),
+      getJson(`https://api.github.com/users/${USERNAME}`),
+      getJson(`https://api.github.com/users/${USERNAME}/repos?sort=pushed&per_page=100`),
+      // the calendar is optional: if it fails, the rest of the section still renders
+      getJson(`https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`).catch(() => null),
     ])
-      .then(([u, r]) => {
-        const all = Array.isArray(r) ? r.filter(repo => !repo.fork) : []
-        setUser(u)
-        setRepos(all)
-        setDisplayRepos(all.slice(0, 6))
+      .then(([user, rawRepos, contrib]) => {
+        const repos = Array.isArray(rawRepos) ? rawRepos.filter(r => !r.fork) : []
+        const d = { user, repos, contrib: contrib?.contributions?.length ? contrib : null }
+        if (cancelled) return
+        saveCache(d)
+        setData(d)
         setLoading(false)
       })
-      .catch(() => { setError(true); setLoading(false) })
+      .catch(() => { if (!cancelled) { setError(true); setLoading(false) } })
+
+    return () => { cancelled = true }
   }, [])
 
-  const stats = user ? [
-    { label: 'Repositories', value: user.public_repos },
-    { label: 'Followers',    value: user.followers },
-    { label: 'Following',    value: user.following },
-  ] : []
+  const profileUrl = `https://github.com/${USERNAME}`
 
   return (
     <section id="github" className="section github-bg" ref={ref}>
       <div className="container">
         <h2 className="section-title">GitHub Activity</h2>
 
-        {loading && <p className="gh-loading">Fetching activity...</p>}
-        {error   && <p className="gh-loading">Could not load GitHub data.</p>}
+        {loading && <p className="gh-loading" role="status">Fetching activity...</p>}
+        {error && (
+          <p className="gh-loading" role="status">
+            Could not load GitHub data right now.{' '}
+            <a href={profileUrl} target="_blank" rel="noreferrer">View my profile on GitHub ↗</a>
+          </p>
+        )}
 
-        {!loading && !error && (
+        {data && (
           <>
-            {/* Profile strip */}
+            {/* Profile row */}
             <a
-              href={`https://github.com/${USERNAME}`}
+              href={profileUrl}
               target="_blank" rel="noreferrer"
-              className={`gh-profile card reveal ${inView ? 'visible' : ''}`}
+              className={`gh-profile reveal ${inView ? 'visible' : ''}`}
             >
-              <img src={user.avatar_url} alt="GitHub avatar" className="gh-avatar" />
+              <img src={data.user.avatar_url} alt="" className="gh-avatar" width="56" height="56" />
               <div className="gh-profile-info">
                 <div className="gh-username-row">
-                  <span className="gh-username">@{user.login}</span>
-                  <span className="gh-live-badge">
-                    <span className="gh-live-dot" />
-                    Live data
-                  </span>
+                  <span className="gh-username">@{data.user.login}</span>
+                  <span className="gh-live-badge"><span className="gh-live-dot" />Live data</span>
                 </div>
-                <span className="gh-joined">On GitHub since {new Date(user.created_at).getFullYear()}</span>
+                <span className="gh-joined">On GitHub since {new Date(data.user.created_at).getFullYear()}</span>
               </div>
               <div className="gh-stats">
-                {stats.map(s => (
+                {[
+                  { label: 'Repositories', value: data.user.public_repos },
+                  { label: 'Followers', value: data.user.followers },
+                  { label: 'Following', value: data.user.following },
+                ].map(s => (
                   <div key={s.label} className="gh-stat">
                     <span className="gh-stat-value">{s.value}</span>
                     <span className="gh-stat-label">{s.label}</span>
                   </div>
                 ))}
               </div>
-              <SiGithub className="gh-icon" />
+              <SiGithub className="gh-icon" aria-hidden="true" />
             </a>
 
-            {/* Contribution graph + Language distribution side by side */}
-            <div className={`gh-insights reveal ${inView ? 'visible' : ''}`} style={{ transitionDelay: '0.1s' }}>
-              <ContribGraph repos={repos} />
-              <LangBar repos={repos} />
-            </div>
+            {data.contrib && <Contributions contrib={data.contrib} inView={inView} />}
+            <Languages repos={data.repos} inView={inView} />
 
-            {/* Repo grid */}
-            <div className="gh-repos">
-              {displayRepos.map((repo, i) => (
-                <a
-                  key={repo.id}
-                  href={repo.html_url}
-                  target="_blank" rel="noreferrer"
-                  className={`gh-repo card reveal ${inView ? 'visible' : ''}`}
-                  style={{ transitionDelay: `${0.2 + i * 0.08}s` }}
-                >
-                  <div className="gh-repo-top">
-                    <span className="gh-repo-name">{repo.name}</span>
-                    {repo.stargazers_count > 0 && (
-                      <span className="gh-repo-stars">★ {repo.stargazers_count}</span>
-                    )}
-                  </div>
-                  <div className="gh-repo-footer">
-                    {repo.language && (
-                      <span className="gh-repo-lang">
-                        <span className="gh-lang-dot" style={{ background: LANG_COLORS[repo.language] || LANG_COLORS.default }} />
-                        {repo.language}
-                      </span>
-                    )}
-                    <span className="gh-repo-updated">Updated {timeAgo(repo.pushed_at)}</span>
-                  </div>
-                </a>
-              ))}
-            </div>
+            <RepoList repos={data.repos} inView={inView} />
 
-            <div className={`gh-cta reveal ${inView ? 'visible' : ''}`} style={{ transitionDelay: '0.7s' }}>
-              <a href={`https://github.com/${USERNAME}`} target="_blank" rel="noreferrer" className="btn-outline">
+            <div className={`gh-cta reveal ${inView ? 'visible' : ''}`} style={{ transitionDelay: '0.3s' }}>
+              <a href={profileUrl} target="_blank" rel="noreferrer" className="btn-outline">
                 View all repositories ↗
               </a>
             </div>
