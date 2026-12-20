@@ -1,24 +1,31 @@
 import useInView from '../hooks/useInView'
-import useTilt from '../hooks/useTilt'
 import './Education.css'
 
 export default function Education() {
   const [ref, inView] = useInView()
-  const tilt = useTilt(5)
 
   return (
     <section id="education" className="section" ref={ref}>
       <div className="container">
         <h2 className="section-title">Education</h2>
-        <div
-          ref={tilt.ref}
-          onMouseMove={tilt.onMouseMove}
-          onMouseLeave={tilt.onMouseLeave}
-          className={`card edu-card reveal ${inView ? 'visible' : ''}`}
-        >
-          <h3 className="edu-degree">Bachelor of Engineering — Computer Engineering (2025)</h3>
-          <p className="edu-school">International Institute of Information Technology, Pune, India</p>
-        </div>
+
+        <article className={`edu-row reveal ${inView ? 'visible' : ''}`}>
+          <div className="edu-when">
+            <time className="edu-year" dateTime="2025">2025</time>
+            <span className="edu-when-label">Graduated</span>
+          </div>
+
+          <div className="edu-what">
+            <h3 className="edu-degree">
+              Bachelor of Engineering
+              <span className="edu-field">Computer Engineering</span>
+            </h3>
+            <p className="edu-school">
+              International Institute of Information Technology
+              <span className="edu-place">Pune, India</span>
+            </p>
+          </div>
+        </article>
       </div>
     </section>
   )
