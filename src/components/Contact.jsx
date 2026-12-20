@@ -9,7 +9,7 @@ const links = [
   { icon: <FaPhoneAlt />, text: '+91-8767570884', href: 'tel:+918767570884' },
   { icon: <FaLinkedinIn />, text: 'linkedin.com/in/abhishek-dhanaji-sawant', href: 'https://linkedin.com/in/abhishek-dhanaji-sawant-933639241', external: true },
   { icon: <FaGithub />, text: 'github.com/abhidsawant', href: 'https://github.com/abhidsawant', external: true },
-  { icon: <FaFileDownload />, text: 'Download Resume', href: '/Abhishek_Sawant_Resume.pdf', download: true, resume: true },
+  { icon: <FaFileDownload />, text: 'Download Resume', href: '/Abhishek_Sawant_Web_Developer.pdf', download: true, resume: true },
 ]
 
 const emptyForm = { name: '', email: '', message: '', _gotcha: '' }

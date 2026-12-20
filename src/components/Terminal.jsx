@@ -88,7 +88,7 @@ function processCommand(input, setOpen) {
   }
   if (cmd === 'download resume') {
     const a = document.createElement('a')
-    a.href = '/Abhishek_Sawant_Resume.pdf'
+    a.href = '/Abhishek_Sawant_Web_Developer.pdf'
     a.download = ''
     a.click()
     return '⬇ Downloading resume...'

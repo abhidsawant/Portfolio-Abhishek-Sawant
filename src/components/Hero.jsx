@@ -235,7 +235,7 @@ export default function Hero() {
         <div className="hero-actions anim-6">
           <MagneticBtn href="#projects" className="btn-primary btn-shine">View Projects</MagneticBtn>
           <MagneticBtn href="#contact" className="btn-outline">Hire Me</MagneticBtn>
-          <MagneticBtn href="/Abhishek_Sawant_Resume.pdf" download className="btn-download">⬇ Download Resume</MagneticBtn>
+          <MagneticBtn href="/Abhishek_Sawant_Web_Developer.pdf" download className="btn-download">⬇ Download Resume</MagneticBtn>
         </div>
         <div className="hero-links anim-7">
           <a href="https://linkedin.com/in/abhishek-dhanaji-sawant-933639241" target="_blank" rel="noreferrer">LinkedIn ↗</a>

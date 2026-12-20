@@ -42,7 +42,7 @@ export default function RecruiterView() {
             Expert in React, JavaScript, Redux, and Node.js. Recognized with a Spot Award for Best Performance in Q1 2026.
           </p>
           <div className="rv-actions">
-            <a href="/Abhishek_Sawant_Resume.pdf" download className="rv-btn rv-btn-primary">⬇ Download Resume</a>
+            <a href="/Abhishek_Sawant_Web_Developer.pdf" download className="rv-btn rv-btn-primary">⬇ Download Resume</a>
             <a href="mailto:abhisheksawant732003@gmail.com" className="rv-btn rv-btn-outline">✉ Email Me</a>
             <a href="https://linkedin.com/in/abhishek-dhanaji-sawant-933639241" target="_blank" rel="noreferrer" className="rv-btn rv-btn-outline">💼 LinkedIn</a>
           </div>

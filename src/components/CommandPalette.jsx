@@ -9,7 +9,7 @@ const ACTIONS = [
   { id: 'github-sec', label: 'GitHub Activity',     hint: 'Navigate',  icon: '🐙', type: 'nav',  target: '#github' },
   { id: 'education',  label: 'Education',           hint: 'Navigate',  icon: '🎓', type: 'nav',  target: '#education' },
   { id: 'contact',    label: 'Contact',             hint: 'Navigate',  icon: '✉️', type: 'nav',  target: '#contact' },
-  { id: 'resume',     label: 'Download Resume',     hint: 'Download',  icon: '📄', type: 'link', target: '/Abhishek_Sawant_Resume.pdf', download: true },
+  { id: 'resume',     label: 'Download Resume',     hint: 'Download',  icon: '📄', type: 'link', target: '/Abhishek_Sawant_Web_Developer.pdf', download: true },
   { id: 'github',     label: 'Open GitHub',         hint: 'External',  icon: '🐙', type: 'link', target: 'https://github.com/abhidsawant' },
   { id: 'linkedin',   label: 'Open LinkedIn',       hint: 'External',  icon: '💼', type: 'link', target: 'https://linkedin.com/in/abhishek-dhanaji-sawant-933639241' },
   { id: 'hire',       label: 'Hire Me',             hint: 'Navigate',  icon: '🤝', type: 'nav',  target: '#contact' },
